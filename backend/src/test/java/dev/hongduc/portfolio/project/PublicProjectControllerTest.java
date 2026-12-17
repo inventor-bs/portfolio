@@ -128,4 +128,45 @@ class PublicProjectControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content").value(""));
 	}
+
+	@Test
+	void searchesTitlesAndSummariesIgnoringCase() throws Exception {
+		mvc.perform(get("/api/public/projects").param("q", "procurement"))
+				.andExpect(jsonPath("$[*].slug", contains("procuva")));
+		mvc.perform(get("/api/public/projects").param("q", "PORTFOLIO"))
+				.andExpect(jsonPath("$[*].slug", contains("portfolio")));
+		mvc.perform(get("/api/public/projects").param("q", "mua sắm"))
+				.andExpect(jsonPath("$[*].slug", contains("procuva")));
+	}
+
+	@Test
+	void searchNeverReturnsDrafts() throws Exception {
+		mvc.perform(get("/api/public/projects").param("q", "draft"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(0)));
+	}
+
+	@Test
+	void blankSearchDoesNotFilter() throws Exception {
+		mvc.perform(get("/api/public/projects").param("q", "   "))
+				.andExpect(jsonPath("$", hasSize(5)));
+	}
+
+	@Test
+	void searchCombinesWithTag() throws Exception {
+		mvc.perform(get("/api/public/projects").param("q", "system"))
+				.andExpect(jsonPath("$[*].slug", contains("procuva", "archive-nex", "vertzero")));
+		mvc.perform(get("/api/public/projects").param("q", "system").param("tag", "RxJS"))
+				.andExpect(jsonPath("$[*].slug", contains("procuva")));
+	}
+
+	@Test
+	void likeWildcardsAreTreatedAsPlainCharacters() throws Exception {
+		mvc.perform(get("/api/public/projects").param("q", "%"))
+				.andExpect(jsonPath("$", hasSize(0)));
+		mvc.perform(get("/api/public/projects").param("q", "_"))
+				.andExpect(jsonPath("$", hasSize(0)));
+		mvc.perform(get("/api/public/projects").param("q", "20-30"))
+				.andExpect(jsonPath("$[*].slug", contains("procuva")));
+	}
 }

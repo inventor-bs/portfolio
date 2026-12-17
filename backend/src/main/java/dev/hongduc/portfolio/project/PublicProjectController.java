@@ -20,11 +20,12 @@ class PublicProjectController {
 
 	@GetMapping
 	List<ProjectSummaryDto> list(
+			@RequestParam(required = false) String q,
 			@RequestParam(required = false) String tag,
 			@RequestParam(required = false) Boolean featured,
 			@RequestParam(required = false) ProjectKind kind,
 			@RequestParam(required = false) String lang) {
-		return service.list(tag, featured, kind, Lang.parse(lang));
+		return service.list(q, tag, featured, kind, Lang.parse(lang));
 	}
 
 	@GetMapping("/{slug}")

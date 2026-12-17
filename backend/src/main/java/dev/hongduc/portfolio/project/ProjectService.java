@@ -23,8 +23,11 @@ class ProjectService {
 	}
 
 	@Transactional(readOnly = true)
-	List<ProjectSummaryDto> list(String tag, Boolean featured, ProjectKind kind, Lang lang) {
+	List<ProjectSummaryDto> list(String q, String tag, Boolean featured, ProjectKind kind, Lang lang) {
 		Specification<Project> spec = ProjectSpecs.published();
+		if (q != null && !q.isBlank()) {
+			spec = spec.and(ProjectSpecs.matches(q));
+		}
 		if (tag != null && !tag.isBlank()) {
 			spec = spec.and(ProjectSpecs.hasSkill(tag));
 		}

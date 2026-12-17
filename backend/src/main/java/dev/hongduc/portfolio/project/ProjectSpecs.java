@@ -4,6 +4,7 @@ import dev.hongduc.portfolio.skill.Skill;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
 
 final class ProjectSpecs {
@@ -34,5 +35,19 @@ final class ProjectSpecs {
 					cb.equal(cb.lower(skill.get("name")), name.toLowerCase()));
 			return cb.exists(sub);
 		};
+	}
+
+	/** Case-insensitive contains over both languages; LIKE wildcards typed by the user are matched literally. */
+	static Specification<Project> matches(String q) {
+		String pattern = "%" + escapeLike(q.trim().toLowerCase(Locale.ROOT)) + "%";
+		return (root, query, cb) -> cb.or(
+				cb.like(cb.lower(root.get("titleEn")), pattern, '\\'),
+				cb.like(cb.lower(root.get("titleVi")), pattern, '\\'),
+				cb.like(cb.lower(root.get("summaryEn")), pattern, '\\'),
+				cb.like(cb.lower(root.get("summaryVi")), pattern, '\\'));
+	}
+
+	private static String escapeLike(String s) {
+		return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 }
