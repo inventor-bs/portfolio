@@ -32,8 +32,4 @@ class RefreshToken {
 		this.tokenHash = tokenHash;
 		this.expiresAt = expiresAt;
 	}
-
-	boolean isUsable(Instant now) {
-		return revokedAt == null && expiresAt.isAfter(now);
-	}
 }

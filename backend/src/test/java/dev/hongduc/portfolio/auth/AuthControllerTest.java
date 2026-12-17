@@ -12,6 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import dev.hongduc.portfolio.TestcontainersConfiguration;
 import jakarta.servlet.http.Cookie;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +41,9 @@ class AuthControllerTest {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	AuthService authService;
 
 	private MvcResult login(String email, String password) throws Exception {
 		return mvc.perform(post("/api/auth/login")
@@ -119,5 +129,38 @@ class AuthControllerTest {
 		mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"\",\"password\":\"\"}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400));
+	}
+
+	@Test
+	void concurrentRefreshesWithOneTokenStartOnlyOneSession() throws Exception {
+		String token = authService.login("admin@test.local", "test-password").refreshToken();
+		int attempts = 8;
+		CountDownLatch start = new CountDownLatch(1);
+		ExecutorService pool = Executors.newFixedThreadPool(attempts);
+		try {
+			List<Future<Boolean>> results = new ArrayList<>();
+			for (int i = 0; i < attempts; i++) {
+				Callable<Boolean> attempt = () -> {
+					start.await();
+					try {
+						authService.refresh(token);
+						return true;
+					} catch (InvalidCredentialsException e) {
+						return false;
+					}
+				};
+				results.add(pool.submit(attempt));
+			}
+			start.countDown();
+			int succeeded = 0;
+			for (Future<Boolean> result : results) {
+				if (result.get()) {
+					succeeded++;
+				}
+			}
+			assertThat(succeeded).isEqualTo(1);
+		} finally {
+			pool.shutdownNow();
+		}
 	}
 }

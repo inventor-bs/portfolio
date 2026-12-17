@@ -37,9 +37,12 @@ class AuthService {
 
 	@Transactional
 	Session refresh(String rawRefreshToken) {
-		RefreshToken current = findUsable(rawRefreshToken);
 		// Rotation: a refresh token works once, so a stolen copy dies at the next legitimate refresh.
-		current.revokedAt = Instant.now();
+		boolean revoked = rawRefreshToken != null && !rawRefreshToken.isBlank()
+				&& refreshTokens.revokeIfUsable(TokenService.hash(rawRefreshToken), Instant.now()) == 1;
+		if (!revoked) {
+			throw new InvalidCredentialsException("Session expired, please log in again");
+		}
 		return startSession();
 	}
 
@@ -51,15 +54,6 @@ class AuthService {
 		refreshTokens.findByTokenHash(TokenService.hash(rawRefreshToken))
 				.filter(t -> t.revokedAt == null)
 				.ifPresent(t -> t.revokedAt = Instant.now());
-	}
-
-	private RefreshToken findUsable(String rawRefreshToken) {
-		if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
-			throw new InvalidCredentialsException("Session expired, please log in again");
-		}
-		return refreshTokens.findByTokenHash(TokenService.hash(rawRefreshToken))
-				.filter(t -> t.isUsable(Instant.now()))
-				.orElseThrow(() -> new InvalidCredentialsException("Session expired, please log in again"));
 	}
 
 	private Session startSession() {
