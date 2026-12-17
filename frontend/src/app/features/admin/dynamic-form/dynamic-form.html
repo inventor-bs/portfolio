@@ -1,0 +1,135 @@
+<form [formGroup]="form()" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
+  @for (field of schema().fields; track field.key) {
+    <ng-container *ngTemplateOutlet="fieldTpl; context: { $implicit: field, group: form() }" />
+  }
+  <div class="flex items-center gap-3 pt-2">
+    <button
+      type="submit"
+      [disabled]="status() === 'PENDING'"
+      class="rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
+    >
+      {{ submitLabel() }}
+    </button>
+    <ng-content />
+  </div>
+</form>
+
+<ng-template #fieldTpl let-field let-group="group">
+  <div [attr.data-field]="field.key" class="min-w-0">
+    @if (field.localized) {
+      <fieldset>
+        <legend class="text-sm font-bold">{{ field.label }}</legend>
+        <div class="mt-1 grid gap-3 md:grid-cols-2">
+          @for (lang of langs; track lang) {
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+              {{ lang.toUpperCase() }}{{ lang === 'en' ? ' *' : '' }}
+              @if (field.type === 'markdown' || field.type === 'textarea') {
+                <textarea
+                  [formControl]="control(group, field.key + '.' + lang)"
+                  [rows]="field.type === 'markdown' ? 10 : 3"
+                  class="field mt-1"
+                  [class.font-mono]="field.type === 'markdown'"
+                ></textarea>
+              } @else {
+                <input type="text" [formControl]="control(group, field.key + '.' + lang)" class="field mt-1" />
+              }
+              @if (error(control(group, field.key + '.' + lang)); as message) {
+                <span class="mt-1 block text-xs font-medium text-rose-700 dark:text-rose-300">{{ message }}</span>
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
+    } @else {
+      @switch (field.type) {
+        @case ('checkbox') {
+          <label class="flex items-center gap-2 text-sm font-bold">
+            <input type="checkbox" [formControl]="control(group, field.key)" class="size-4 accent-violet-600" />
+            {{ field.label }}
+          </label>
+        }
+        @case ('chips') {
+          <fieldset>
+            <legend class="text-sm font-bold">{{ field.label }}</legend>
+            <div class="mt-1 flex flex-wrap gap-2">
+              @for (option of field.options ?? []; track option.value) {
+                <label
+                  class="flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-bold has-checked:border-violet-500 has-checked:bg-violet-50 dark:border-white/15 dark:has-checked:bg-violet-950"
+                >
+                  <input
+                    type="checkbox"
+                    class="accent-violet-600"
+                    [checked]="control(group, field.key).value.includes(option.value)"
+                    (change)="toggleChip(control(group, field.key), option.value, $any($event.target).checked)"
+                  />
+                  {{ option.label }}
+                </label>
+              }
+            </div>
+            @if (error(control(group, field.key)); as message) {
+              <span class="mt-1 block text-xs font-medium text-rose-700 dark:text-rose-300">{{ message }}</span>
+            }
+          </fieldset>
+        }
+        @case ('list') {
+          <fieldset>
+            <legend class="text-sm font-bold">{{ field.label }}</legend>
+            <div class="mt-1 space-y-2">
+              @for (item of array(group, field.key).controls; track item; let i = $index) {
+                <div class="flex flex-wrap items-start gap-3 rounded-lg border border-slate-200 p-3 dark:border-white/10">
+                  @for (sub of field.itemFields; track sub.key) {
+                    <div class="min-w-40 flex-1">
+                      <ng-container *ngTemplateOutlet="fieldTpl; context: { $implicit: sub, group: item }" />
+                    </div>
+                  }
+                  <button type="button" (click)="removeItem(group, field, i)" class="mt-6 text-xs font-bold text-rose-700 dark:text-rose-300">
+                    Remove
+                  </button>
+                </div>
+              }
+            </div>
+            <button
+              type="button"
+              (click)="addItem(group, field)"
+              class="mt-2 rounded-full border border-slate-300 px-3 py-1 text-xs font-bold dark:border-white/20"
+            >
+              Add {{ field.itemLabel ?? 'item' }}
+            </button>
+          </fieldset>
+        }
+        @default {
+          <label class="block text-sm font-bold">
+            {{ field.label }}{{ field.required ? ' *' : '' }}
+            @switch (field.type) {
+              @case ('textarea') {
+                <textarea [formControl]="control(group, field.key)" rows="3" class="field mt-1"></textarea>
+              }
+              @case ('markdown') {
+                <textarea [formControl]="control(group, field.key)" rows="10" class="field mt-1 font-mono"></textarea>
+              }
+              @case ('number') {
+                <input type="number" [formControl]="control(group, field.key)" class="field mt-1" />
+              }
+              @case ('date') {
+                <input type="date" [formControl]="control(group, field.key)" class="field mt-1" />
+              }
+              @case ('select') {
+                <select [formControl]="control(group, field.key)" class="field mt-1">
+                  @for (option of field.options ?? []; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              }
+              @default {
+                <input type="text" [formControl]="control(group, field.key)" class="field mt-1" />
+              }
+            }
+            @if (error(control(group, field.key)) ?? groupError(group, field.key); as message) {
+              <span class="mt-1 block text-xs font-medium text-rose-700 dark:text-rose-300">{{ message }}</span>
+            }
+          </label>
+        }
+      }
+    }
+  </div>
+</ng-template>
