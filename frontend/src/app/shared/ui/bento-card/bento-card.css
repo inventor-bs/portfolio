@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid var(--bento-border);
+  background: var(--bento-bg);
+}
+
+:host(:hover) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bento-bg), var(--bento-bg)) padding-box,
+    linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to)) border-box;
+}
+
+/* Motion is opt-in so users who ask for less of it get none. */
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    transition: transform 0.2s ease;
+  }
+
+  :host(:hover) {
+    transform: translateY(-2px);
+  }
+}

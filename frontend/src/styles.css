@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-accent-from: #8b5cf6;
+  --color-accent-to: #2dd4bf;
+}
+
+:root {
+  --page-bg: #f8fafc;
+  --bento-bg: #ffffff;
+  --bento-border: rgb(15 23 42 / 0.1);
+}
+
+.dark {
+  --page-bg: #0b0b12;
+  --bento-bg: #14141f;
+  --bento-border: rgb(255 255 255 / 0.1);
+}
+
+body {
+  background: var(--page-bg);
+  color: #0f172a;
+  font-family: var(--font-sans);
+}
+
+.dark body {
+  color: #e2e8f0;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
