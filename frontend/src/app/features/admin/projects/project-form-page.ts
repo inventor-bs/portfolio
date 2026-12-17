@@ -27,7 +27,7 @@ const LIST_URL = '/admin/projects';
         </p>
       }
       <div class="mt-6 max-w-3xl">
-        <app-dynamic-form [schema]="v.schema" [form]="v.form" [submitLabel]="saving() ? 'Saving…' : 'Save'" (submitted)="save(v.form)">
+        <app-dynamic-form [schema]="v.schema" [form]="v.form" [submitLabel]="saving() ? 'Saving…' : 'Save'" [busy]="saving()" (submitted)="save(v.form)">
           <a [routerLink]="listUrl" class="text-sm font-bold text-slate-600 dark:text-slate-300">Cancel</a>
         </app-dynamic-form>
       </div>

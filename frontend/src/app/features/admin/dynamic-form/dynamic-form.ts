@@ -24,6 +24,8 @@ export class DynamicForm {
   readonly schema = input.required<FormSchema>();
   readonly form = input.required<FormGroup>();
   readonly submitLabel = input('Save');
+  /** True while the parent is saving; blocks a second submit. */
+  readonly busy = input(false);
   readonly submitted = output<void>();
 
   protected readonly langs = ['en', 'vi'] as const;
@@ -81,7 +83,7 @@ export class DynamicForm {
   protected onSubmit(): void {
     const form = this.form();
     form.markAllAsTouched();
-    if (form.invalid || form.pending) {
+    if (this.busy() || form.invalid || form.pending) {
       return;
     }
     this.submitted.emit();

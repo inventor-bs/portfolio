@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { SkillService } from '../../../core/api/skill.service';
 import { AdminProjectService } from './admin-project.service';
 import { ProjectFormPage } from './project-form-page';
@@ -146,5 +146,20 @@ describe('ProjectFormPage', () => {
     type(fixture, 'slug', 'procuva-2');
     await settle(fixture);
     expect(service.isSlugAvailable).toHaveBeenCalledWith('procuva-2', 3);
+  });
+
+  it('blocks a second save while the first one is still running', async () => {
+    service.update.mockReturnValue(NEVER);
+    const fixture = await render('3');
+    await settle(fixture);
+
+    await save(fixture);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type=submit]')!;
+    expect(button.disabled).toBe(true);
+
+    button.click();
+    (fixture.nativeElement as HTMLElement).querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(service.update).toHaveBeenCalledTimes(1);
   });
 });
