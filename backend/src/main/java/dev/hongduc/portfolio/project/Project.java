@@ -16,9 +16,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -81,7 +79,9 @@ class Project {
 			inverseJoinColumns = @JoinColumn(name = "skill_id"))
 	Set<Skill> skills = new LinkedHashSet<>();
 
+	// A Set, not a List: fetching skills and links in one join returns each link once per skill,
+	// and a List would keep those repeats.
 	@OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("displayOrder")
-	List<ProjectLink> links = new ArrayList<>();
+	Set<ProjectLink> links = new LinkedHashSet<>();
 }

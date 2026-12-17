@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import dev.hongduc.portfolio.TestcontainersConfiguration;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,9 @@ class AdminProjectControllerTest {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	EntityManager em;
 
 	private String bearer;
 
@@ -196,5 +200,26 @@ class AdminProjectControllerTest {
 		mvc.perform(get("/api/public/projects/public-links"))
 				.andExpect(jsonPath("$.links[0].label").value("Design doc"))
 				.andExpect(jsonPath("$.links[1].url").value("https://example.com/video"));
+	}
+
+	// The class-level transaction keeps saved entities in memory; clearing it makes each read
+	// come from the database, as it does for a real request.
+	@Test
+	void linksAreNotRepeatedPerSkillAcrossReadAndSave() throws Exception {
+		long id = create("links-per-skill");
+		em.flush();
+		em.clear();
+
+		String loaded = mvc.perform(auth(get("/api/admin/projects/" + id)))
+				.andExpect(jsonPath("$.links.length()").value(2))
+				.andReturn().getResponse().getContentAsString();
+		em.clear();
+
+		mvc.perform(auth(put("/api/admin/projects/" + id)).content(loaded)).andExpect(status().isOk());
+		em.flush();
+		em.clear();
+
+		mvc.perform(auth(get("/api/admin/projects/" + id)))
+				.andExpect(jsonPath("$.links[*].label", contains("Design doc", "Demo video")));
 	}
 }
