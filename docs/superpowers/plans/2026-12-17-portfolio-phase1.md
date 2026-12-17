@@ -4,16 +4,16 @@
 
 **Goal:** Repo monorepo chạy được ở máy: trang chủ bento + danh sách/chi tiết dự án, đọc dữ liệu từ Spring Boot + PostgreSQL, có README, sẵn sàng đưa lên GitHub công khai.
 
-**Architecture:** `backend/` (Spring Boot 3, package theo tính năng, Flyway, API công khai chỉ GET) và `frontend/` (Angular mới nhất, standalone + signals, Tailwind) trong một repo. Frontend gọi `/api/**` cùng origin (proxy ở dev). Schema đã có cột `_en`/`_vi` nhưng UI giai đoạn 1 chỉ dùng `en`.
+**Architecture:** `backend/` (Spring Boot 4, package theo tính năng, Flyway, API công khai chỉ GET) và `frontend/` (Angular mới nhất, standalone + signals, Tailwind) trong một repo. Frontend gọi `/api/**` cùng origin (proxy ở dev). Schema đã có cột `_en`/`_vi` nhưng UI giai đoạn 1 chỉ dùng `en`.
 
-**Tech Stack:** Java 21, Spring Boot 3.x (Web, Data JPA, Validation, Actuator, Flyway, PostgreSQL, Testcontainers), Maven Wrapper, Angular (`@angular/cli@latest`), Tailwind CSS, Docker Compose.
+**Tech Stack:** Java 21, Spring Boot 4.0.x (Web, Data JPA, Validation, Actuator, Flyway, PostgreSQL, Testcontainers), Maven Wrapper, Angular (`@angular/cli@latest`), Tailwind CSS, Docker Compose.
 
 **Spec:** `docs/superpowers/specs/2026-12-17-portfolio-design.md` (đọc cả mục 9b, 9c). Phạm vi chỉ là mục 9c "Phạm vi giai đoạn 1". Không làm: admin/auth, JWT, song ngữ UI, blog, experience, contact, prerender, CI, deploy, PrimeNG.
 
 ## Global Constraints
 
 - Angular bản mới nhất, standalone components, signals, control flow `@if/@for`. Node 24.19 dùng được.
-- Spring Boot 3.x mới nhất (không dùng 4.x), Java 21, Maven Wrapper (`mvnw`, chưa có Maven trên máy).
+- Spring Boot 4.0.x (chủ dự án chọn 17/12; thay cho 3.x trong spec cũ), Java 21, Maven Wrapper (`mvnw`, chưa có Maven trên máy).
 - Schema do Flyway quản lý; JPA `ddl-auto=validate`. Lỗi trả `ProblemDetail` (RFC 9457) qua một `@RestControllerAdvice`. DTO là Java record. Package theo tính năng (`profile`, `skill`, `project`, `common`).
 - API công khai ở `/api/public/**`, chỉ GET, nhận `?lang=en|vi`, chỉ trả `PUBLISHED`. Văn bản song ngữ lưu `_en`/`_vi`; bản trống thì trả bản kia.
 - Không lộ thông tin nội bộ công ty: dự án công ty chỉ mô tả ở mức như CV; không ảnh chụp, mã nguồn, tên khách hàng.
@@ -53,7 +53,7 @@ Các điều spec ngụ ý nhưng dễ vỡ nhất; mỗi dòng có test ở tas
 ### Task 2: Backend scaffold
 
 **Files:**
-- Create: `backend/` từ Spring Initializr (Maven, Java 21, Boot 3.x mới nhất, deps: Web, Data JPA, Validation, Actuator, Flyway, PostgreSQL Driver, Testcontainers); `backend/src/main/resources/application.yml`, `application-dev.yml`
+- Create: `backend/` từ Spring Initializr (Maven, Java 21, Boot 4.0.x, deps: Web, Data JPA, Validation, Actuator, Flyway, PostgreSQL Driver, Testcontainers); `backend/src/main/resources/application.yml`, `application-dev.yml`
 - Test: `backend/src/test/java/.../PortfolioApplicationTests.java`
 
 **Interfaces:**

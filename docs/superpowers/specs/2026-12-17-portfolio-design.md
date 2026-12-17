@@ -6,7 +6,7 @@ Ngày: 2026-12-17 · Chủ dự án: Nguyen Hong Duc (fullstack developer, ~2.5 
 
 Trang portfolio công khai, trẻ trung, hiện đại, đi kèm CV (CV đã ở dạng nghiêm túc). Nhà tuyển dụng mở link từ CV/GitHub, thấy được con người, kỹ năng, dự án, bài viết và liên hệ được ngay.
 
-Đồng thời là dự án fullstack cá nhân đặt trong CV: Angular bản mới nhất + Spring Boot 3 + PostgreSQL, cấu trúc như dự án thật ở mức middle, build và deploy được. Chủ dự án sẽ đọc hiểu toàn bộ code sau khi dựng để trả lời được câu hỏi phỏng vấn về nó.
+Đồng thời là dự án fullstack cá nhân đặt trong CV: Angular bản mới nhất + Spring Boot 4 + PostgreSQL, cấu trúc như dự án thật ở mức middle, build và deploy được. Chủ dự án sẽ đọc hiểu toàn bộ code sau khi dựng để trả lời được câu hỏi phỏng vấn về nó.
 
 Nội dung (dự án, kinh nghiệm, kỹ năng, bài viết) do chủ dự án tự quản lý qua trang quản trị, không cần sửa code rồi deploy lại.
 
@@ -39,7 +39,7 @@ Nội dung (dự án, kinh nghiệm, kỹ năng, bài viết) do chủ dự án 
 
 - Máy dev: macOS arm64, Node 24.19, Java 21 (đã cài), Docker có sẵn (cần bật Docker Desktop), Homebrew. Chưa có Maven → dùng Maven Wrapper (`mvnw`).
 - Angular: bản mới nhất tại thời điểm tạo dự án (`@angular/cli@latest`), standalone components, signals, control flow `@if/@for`. Bảng tương thích angular.dev: Angular 22.x cần Node `^22.22.3 || ^24.15.0` → Node 24.19 dùng được.
-- Spring Boot: bản 3.x mới nhất (không dùng 4.x), Java 21.
+- Spring Boot: bản 4.0.x ổn định (chủ dự án chọn 17/12, thay cho 3.x ghi ban đầu vì start.spring.io chỉ còn 4.x), Java 21.
 - Deploy dùng gói miễn phí: Vercel (frontend), Render (backend Docker), Neon (PostgreSQL). Chủ dự án tự tạo tài khoản Render và Neon; mọi thao tác đẩy repo lên GitHub công khai hoặc deploy phải được chủ dự án đồng ý trước.
 - Mốc thời gian: sáng 17/12/2026 cần có repo chạy được ở máy và mô tả ngắn cho CV; deploy và phần còn lại hoàn thiện sau.
 
@@ -51,7 +51,7 @@ Nội dung (dự án, kinh nghiệm, kỹ năng, bài viết) do chủ dự án 
 | 2. Hai repo riêng | `portfolio-web`, `portfolio-api` | Bỏ: người xem phải mở 2 nơi, đổi API phải sửa 2 repo, một người làm không được lợi gì |
 | 3. Spring Boot phục vụ bản build Angular | Một file jar | Bỏ: mất SSR (cần server Node), đi ngược cấu trúc tách frontend/backend |
 
-Phiên bản: chọn Angular mới nhất + Spring Boot 3 thay vì Angular 12 + Boot 2.7 (giống dự án công ty), vì portfolio công khai năm 2026 cần trông hiện đại; phần Angular 12 chủ dự án luyện riêng ở dự án FormForge.
+Phiên bản: chọn Angular mới nhất + Spring Boot 4 thay vì Angular 12 + Boot 2.7 (giống dự án công ty), vì portfolio công khai năm 2026 cần trông hiện đại; phần Angular 12 chủ dự án luyện riêng ở dự án FormForge.
 
 Ngôn ngữ: song ngữ Anh/Việt thay vì chỉ tiếng Anh, để người đọc Việt và nước ngoài đều đọc được, và khớp kinh nghiệm i18n đã có.
 
@@ -105,7 +105,7 @@ Các trang khác:
 ```
 portfolio/
 ├── frontend/              Angular (prerender lúc build) → Vercel
-├── backend/               Spring Boot 3 → Render (Docker) → Neon Postgres
+├── backend/               Spring Boot 4 → Render (Docker) → Neon Postgres
 ├── docker-compose.yml     Postgres + backend cho máy dev
 ├── .github/workflows/     CI frontend + backend
 └── README.md              giới thiệu, ảnh chụp, cách chạy, cách deploy
@@ -113,7 +113,7 @@ portfolio/
 
 ### Backend
 
-- Java 21, Spring Boot 3.x: Web, Data JPA, Validation, Security, Actuator; Flyway; PostgreSQL; springdoc-openapi (Swagger UI chỉ bật ở môi trường dev).
+- Java 21, Spring Boot 4.0.x: Web, Data JPA, Validation, Security, Actuator; Flyway; PostgreSQL; springdoc-openapi (Swagger UI chỉ bật ở môi trường dev).
 - Chia package theo tính năng: `profile`, `skill`, `project`, `experience`, `post`, `contact`, `auth`, và `common` (cấu hình, xử lý lỗi, phân trang). Mỗi tính năng có entity, repository, service, controller, DTO (Java record), mapper.
 - Lỗi trả theo chuẩn `ProblemDetail` (RFC 9457) qua một `@RestControllerAdvice` chung; lỗi validation liệt kê theo trường.
 - Schema do Flyway quản lý (`V1__init.sql`, …); JPA `ddl-auto=validate`.
