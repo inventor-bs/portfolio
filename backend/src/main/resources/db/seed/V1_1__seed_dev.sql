@@ -31,7 +31,7 @@ insert into skill (name, category, icon_key, display_order) values
     ('Git', 'TOOLS', 'git', 13);
 
 insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_en, content_vi,
-                     kind, featured, status, started_on, display_order) values
+                     repo_url, kind, featured, status, started_on, display_order) values
     ('portfolio',
      'This portfolio',
      'Portfolio này',
@@ -39,6 +39,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Portfolio sẵn sàng song ngữ: frontend Angular, API Spring Boot, PostgreSQL.',
      E'## What it is\nThe site you are looking at. Content is served by a Spring Boot REST API backed by PostgreSQL; the Angular frontend renders it as a bento-style layout.\n\n## Highlights\n- Feature-based packages in the backend, Flyway-managed schema.\n- Localized fields stored per language with a fallback.\n- Dark and light themes that respect the system preference.',
      E'## Đây là gì\nChính trang bạn đang xem. Nội dung do REST API Spring Boot cung cấp từ PostgreSQL; frontend Angular hiển thị theo bố cục bento.\n\n## Điểm nhấn\n- Backend chia package theo tính năng, schema do Flyway quản lý.\n- Văn bản lưu theo từng ngôn ngữ, có cơ chế dự phòng.\n- Giao diện tối/sáng theo cài đặt hệ thống.',
+     'https://github.com/inventor-bs/portfolio',
      'PERSONAL', true, 'PUBLISHED', date '2026-12-17', 1),
     ('energy-ops',
      'Energy OPS',
@@ -47,7 +48,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Nền tảng hỗ trợ ra quyết định vận hành lưới điện (R&D), phụ trách module phiếu thao tác ở cả hai phía.',
      E'Operation-ticket (switching order) module: list/detail screens, a multi-step authoring wizard, and execution and approval screens in React with RTK Query, backed by a FastAPI service with pytest tests. Vietnamese, English and Japanese localization on both sides.',
      E'Module phiếu thao tác: màn hình danh sách/chi tiết, wizard soạn nhiều bước, màn hình thực hiện và phê duyệt bằng React với RTK Query, backend FastAPI có kiểm thử pytest. Đa ngôn ngữ Việt, Anh, Nhật ở cả hai phía.',
-     'WORK', false, 'PUBLISHED', date '2026-06-01', 2),
+     null, 'WORK', false, 'PUBLISHED', date '2026-06-01', 2),
     ('procuva',
      'Procuva',
      'Procuva',
@@ -55,7 +56,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Hệ thống mua sắm ngân hàng; 20-30 màn hình nghiệp vụ trong đội hơn 50 người.',
      E'List, detail and edit screens with search, filter, pagination and permission-based UI. Editable data tables with category grouping, totals and import/export. Currency rules for VND and foreign currencies using string-based number handling to avoid JavaScript precision issues.',
      E'Màn hình danh sách, chi tiết, chỉnh sửa có tìm kiếm, lọc, phân trang và giao diện theo quyền. Bảng dữ liệu chỉnh sửa được có nhóm theo danh mục, tổng và nhập/xuất. Quy tắc tiền tệ VND và ngoại tệ, xử lý số bằng chuỗi để tránh sai số của JavaScript.',
-     'WORK', false, 'PUBLISHED', null, 3),
+     null, 'WORK', false, 'PUBLISHED', null, 3),
     ('archive-nex',
      'Archive Nex',
      'Archive Nex',
@@ -63,7 +64,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Hệ thống lưu trữ tài liệu số; khoảng 30 màn hình và 50 API tích hợp.',
      E'List tables, detail and edit screens, form modals and multi-level tree select. Upload/download and search/filter workflows on ElasticSearch-backed APIs, with navigation driven by backend-provided permissions.',
      E'Bảng danh sách, màn hình chi tiết và chỉnh sửa, modal form, chọn dạng cây nhiều cấp. Luồng tải lên/tải xuống và tìm kiếm/lọc trên API dùng ElasticSearch, điều hướng theo quyền do backend cung cấp.',
-     'WORK', false, 'PUBLISHED', null, 4),
+     null, 'WORK', false, 'PUBLISHED', null, 4),
     ('vertzero',
      'VertZero',
      'VertZero',
@@ -71,7 +72,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Hệ thống quản lý phát thải khí nhà kính; màn hình nhập dữ liệu phát thải và tối ưu bảng lớn.',
      E'Form and table UIs for emission data input with real-time calculation display. Virtualization for large tables inside modals to reduce lag, plus permission, approval workflow and Excel export flows.',
      E'Giao diện form và bảng nhập dữ liệu phát thải, hiển thị kết quả tính toán theo thời gian thực. Áp dụng virtualization cho bảng lớn trong modal để giảm giật, cùng luồng phân quyền, phê duyệt và xuất Excel.',
-     'WORK', false, 'PUBLISHED', null, 5),
+     null, 'WORK', false, 'PUBLISHED', null, 5),
     ('draft-sample',
      'Draft sample',
      'Bản nháp mẫu',
@@ -79,7 +80,7 @@ insert into project (slug, title_en, title_vi, summary_en, summary_vi, content_e
      'Dự án chưa xuất bản, dùng để kiểm tra bản nháp không bị lộ.',
      'Draft content.',
      null,
-     'PERSONAL', false, 'DRAFT', null, 99);
+     null, 'PERSONAL', false, 'DRAFT', null, 99);
 
 insert into project_skill (project_id, skill_id)
 select p.id, s.id from project p join skill s on
