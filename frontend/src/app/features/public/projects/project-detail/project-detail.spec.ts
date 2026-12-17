@@ -10,6 +10,7 @@ const detail: ProjectDetail = {
   slug: 'portfolio', title: 'This portfolio', summary: 'Mine', coverImageUrl: null,
   kind: 'PERSONAL', featured: true, skills: [{ name: 'Angular', category: 'FRONTEND', iconKey: null }],
   content: '## What it is\nThe site.', repoUrl: null, liveUrl: null, startedOn: '2026-12-17', endedOn: null,
+  links: [],
 };
 
 async function setup(get: (slug: string) => Observable<ProjectDetail>) {
@@ -55,5 +56,16 @@ describe('ProjectDetailPage', () => {
     );
     expect(el.textContent).toContain('Could not load');
     expect(el.textContent).not.toContain('Page not found');
+  });
+
+  it('shows extra links, opened safely in a new tab', async () => {
+    const el = await setup(() =>
+      of({ ...detail, links: [{ label: 'Design doc', url: 'https://docs.example/design' }, { label: 'Demo video', url: 'https://v.example' }] }),
+    );
+    const anchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[target=_blank]'));
+    const doc = anchors.find((a) => a.textContent?.includes('Design doc'))!;
+    expect(doc.getAttribute('href')).toBe('https://docs.example/design');
+    expect(doc.getAttribute('rel')).toContain('noopener');
+    expect(anchors.some((a) => a.textContent?.includes('Demo video'))).toBe(true);
   });
 });

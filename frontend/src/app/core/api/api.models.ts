@@ -32,15 +32,22 @@ export interface ProjectSummary {
   skills: Skill[];
 }
 
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface ProjectDetail extends ProjectSummary {
   content: string;
   repoUrl: string | null;
   liveUrl: string | null;
   startedOn: string | null;
   endedOn: string | null;
+  links: ProjectLink[];
 }
 
 export interface ProjectFilter {
+  q?: string;
   tag?: string;
   featured?: boolean;
   kind?: ProjectKind;

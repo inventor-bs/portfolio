@@ -44,6 +44,14 @@ describe('API services', () => {
     req.flush([]);
   });
 
+  it('ProjectService.list sends the search text only when it is not empty', () => {
+    const service = TestBed.inject(ProjectService);
+    service.list({ q: 'ang' }).subscribe();
+    expect(http.expectOne((r) => r.url === '/api/public/projects').request.params.get('q')).toBe('ang');
+    service.list({ q: '' }).subscribe();
+    expect(http.expectOne((r) => r.url === '/api/public/projects').request.params.has('q')).toBe(false);
+  });
+
   it('ProjectService.get encodes the slug in the path', () => {
     TestBed.inject(ProjectService).get('my project').subscribe();
     const req = http.expectOne((r) => r.url === '/api/public/projects/my%20project');

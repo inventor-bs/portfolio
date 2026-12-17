@@ -10,6 +10,9 @@ export class ProjectService {
 
   list(filter: ProjectFilter = {}): Observable<ProjectSummary[]> {
     let params = new HttpParams().set('lang', DEFAULT_LANG);
+    if (filter.q) {
+      params = params.set('q', filter.q);
+    }
     if (filter.tag) {
       params = params.set('tag', filter.tag);
     }

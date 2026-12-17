@@ -9,13 +9,16 @@
         <app-chip>{{ skill.name }}</app-chip>
       }
     </div>
-    @if (p.repoUrl || p.liveUrl) {
+    @if (p.repoUrl || p.liveUrl || p.links.length) {
       <div class="mt-5 flex flex-wrap gap-3 text-sm font-bold">
         @if (p.repoUrl) {
           <a [href]="p.repoUrl" target="_blank" rel="noopener" class="rounded-full border border-slate-300 px-5 py-2 dark:border-white/20">Source code ↗</a>
         }
         @if (p.liveUrl) {
           <a [href]="p.liveUrl" target="_blank" rel="noopener" class="rounded-full bg-violet-600 px-5 py-2 text-white">Live site ↗</a>
+        }
+        @for (link of p.links; track link.url) {
+          <a [href]="link.url" target="_blank" rel="noopener" class="rounded-full border border-slate-300 px-5 py-2 dark:border-white/20">{{ link.label }} ↗</a>
         }
       </div>
     }
