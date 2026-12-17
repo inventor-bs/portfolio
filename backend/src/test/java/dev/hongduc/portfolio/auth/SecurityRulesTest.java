@@ -79,8 +79,7 @@ class SecurityRulesTest {
 	@Test
 	void validTokenPassesTheSecurityLayer() throws Exception {
 		String token = sign(appEncoder, Instant.now().plus(5, ChronoUnit.MINUTES));
-		// No admin controller exists yet, so a valid token reaches MVC and gets 404 instead of 401.
 		mvc.perform(get("/api/admin/projects").header("Authorization", "Bearer " + token))
-				.andExpect(status().isNotFound());
+				.andExpect(status().isOk());
 	}
 }

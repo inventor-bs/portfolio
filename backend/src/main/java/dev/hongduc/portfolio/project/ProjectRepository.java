@@ -15,6 +15,16 @@ interface ProjectRepository extends JpaRepository<Project, Long>, JpaSpecificati
 	@EntityGraph(attributePaths = "skills")
 	List<Project> findAll(Specification<Project> spec, Sort sort);
 
-	@EntityGraph(attributePaths = "skills")
+	@EntityGraph(attributePaths = {"skills", "links"})
 	Optional<Project> findBySlugAndStatus(String slug, ProjectStatus status);
+
+	@EntityGraph(attributePaths = {"skills", "links"})
+	List<Project> findAllByOrderByDisplayOrderAscIdAsc();
+
+	@EntityGraph(attributePaths = {"skills", "links"})
+	Optional<Project> findWithDetailsById(Long id);
+
+	boolean existsBySlug(String slug);
+
+	boolean existsBySlugAndIdNot(String slug, Long id);
 }

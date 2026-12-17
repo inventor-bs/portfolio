@@ -50,7 +50,8 @@ class ProjectService {
 				// Markdown content is never null for clients; an empty project simply has no body.
 				Objects.requireNonNullElse(new LocalizedText(p.contentEn, p.contentVi).in(lang), ""),
 				p.coverImageUrl, p.repoUrl, p.liveUrl, p.kind, p.featured, p.startedOn, p.endedOn,
-				skillsOf(p));
+				skillsOf(p),
+				p.links.stream().map(ProjectLinkDto::from).toList());
 	}
 
 	private ProjectSummaryDto toSummary(Project p, Lang lang) {

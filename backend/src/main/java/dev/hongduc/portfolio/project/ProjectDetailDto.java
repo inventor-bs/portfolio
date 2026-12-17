@@ -16,5 +16,6 @@ public record ProjectDetailDto(
 		boolean featured,
 		LocalDate startedOn,
 		LocalDate endedOn,
-		List<SkillDto> skills) {
+		List<SkillDto> skills,
+		List<ProjectLinkDto> links) {
 }
