@@ -17,7 +17,7 @@
 - Schema do Flyway quản lý; JPA `ddl-auto=validate`. Lỗi trả `ProblemDetail` (RFC 9457) qua một `@RestControllerAdvice`. DTO là Java record. Package theo tính năng (`profile`, `skill`, `project`, `common`).
 - API công khai ở `/api/public/**`, chỉ GET, nhận `?lang=en|vi`, chỉ trả `PUBLISHED`. Văn bản song ngữ lưu `_en`/`_vi`; bản trống thì trả bản kia.
 - Không lộ thông tin nội bộ công ty: dự án công ty chỉ mô tả ở mức như CV; không ảnh chụp, mã nguồn, tên khách hàng.
-- Nguồn nội dung seed: `~/Documents/Personal Paper/CV/Nguyen_Hong_Duc_Fullstack_CV_EGP.pdf` (chỉ được mở thư mục `CV/`).
+- Nguồn nội dung seed: CV hiện tại của chủ dự án (PDF, nằm ngoài repo).
 - Giao diện: nền tối mặc định, có chế độ sáng (nút ◐, lưu lựa chọn, lần đầu theo hệ điều hành); gradient tím → xanh ngọc; tiêu đề Plus Jakarta Sans, số liệu/nhãn monospace; tắt hiệu ứng khi `prefers-reduced-motion`. Lighthouse mobile ≥ 90 Performance và Accessibility ở trang chủ.
 - Code chia theo tính năng, chỉ comment khi giải thích "vì sao", không file `utils` đa năng. Commit theo Conventional Commits.
 - Không commit secret; mọi biến môi trường ghi trong `.env.example`.

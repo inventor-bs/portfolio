@@ -51,7 +51,7 @@ Nội dung (dự án, kinh nghiệm, kỹ năng, bài viết) do chủ dự án 
 | 2. Hai repo riêng | `portfolio-web`, `portfolio-api` | Bỏ: người xem phải mở 2 nơi, đổi API phải sửa 2 repo, một người làm không được lợi gì |
 | 3. Spring Boot phục vụ bản build Angular | Một file jar | Bỏ: mất SSR (cần server Node), đi ngược cấu trúc tách frontend/backend |
 
-Phiên bản: chọn Angular mới nhất + Spring Boot 4 thay vì Angular 12 + Boot 2.7 (giống dự án công ty), vì portfolio công khai năm 2026 cần trông hiện đại; phần Angular 12 chủ dự án luyện riêng ở dự án FormForge.
+Phiên bản: chọn Angular mới nhất + Spring Boot 4 thay vì các bản cũ hơn, vì portfolio công khai năm 2026 cần trông hiện đại; phần Angular 12 chủ dự án luyện riêng ở dự án FormForge.
 
 Ngôn ngữ: song ngữ Anh/Việt thay vì chỉ tiếng Anh, để người đọc Việt và nước ngoài đều đọc được, và khớp kinh nghiệm i18n đã có.
 
@@ -188,7 +188,7 @@ Mọi bảng có `id`, `created_at`, `updated_at`.
 ## 9b. Quyết định bổ sung sau builder check (người viết thiết kế tự quyết, chủ dự án có thể sửa)
 
 - Cookie refresh token: frontend gọi API qua đường dẫn cùng domain `/api/**` (rewrite/proxy của Vercel hoặc server SSR chuyển tiếp sang Render), để cookie là first-party, không phụ thuộc trình duyệt chặn cookie bên thứ ba. CORS vẫn giữ allowlist cho dev.
-- Nguồn nội dung ban đầu: `~/Documents/Personal Paper/CV/Nguyen_Hong_Duc_Fullstack_CV_EGP.pdf` (chỉ được mở thư mục `CV/`). Chỉ dùng phần mô tả ở mức như CV. Bản tiếng Việt do người dựng dịch, chủ dự án duyệt lại trong admin.
+- Nguồn nội dung ban đầu: CV hiện tại của chủ dự án (PDF, nằm ngoài repo). Chỉ dùng phần mô tả ở mức như CV. Bản tiếng Việt do người dựng dịch, chủ dự án duyệt lại trong admin.
 - PrimeNG: dùng bản Angular major mới nhất mà PrimeNG đã hỗ trợ chính thức tại thời điểm tạo dự án; nếu PrimeNG chưa hỗ trợ major mới nhất thì hạ Angular một major, không bỏ PrimeNG.
 
 ## 9c. Quyết định của chủ dự án 17/12 (đã trả lời 2 câu mở)
