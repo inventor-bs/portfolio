@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   slugTaken: 'This slug is already used by another project',
   url: 'Must start with http:// or https://',
   email: 'Enter a valid email',
+  maxlength: 'Too long',
 };
 
 @Component({

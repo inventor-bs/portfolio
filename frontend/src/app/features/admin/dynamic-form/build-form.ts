@@ -39,11 +39,12 @@ function controlFor(field: FieldConfig, value: unknown): AbstractControl {
       return new FormControl<boolean>(Boolean(value), { nonNullable: true });
     case 'number':
       return new FormControl<number | null>((value as number | null) ?? null, { validators });
-    default:
-      return new FormControl<string>((value as string | null) ?? '', {
-        nonNullable: true,
-        validators,
-        asyncValidators: field.asyncValidators ?? [],
-      });
+    default: {
+      const control = new FormControl<string>((value as string | null) ?? '', { nonNullable: true, validators });
+      // Added after construction: a check started by the constructor finished without updating the rendered form,
+      // so an edit form stayed pending and Save stayed disabled (reproduced in project-form-page.spec).
+      control.setAsyncValidators(field.asyncValidators ?? []);
+      return control;
+    }
   }
 }

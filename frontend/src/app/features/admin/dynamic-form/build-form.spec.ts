@@ -1,4 +1,5 @@
 import { FormArray, FormControl, FormGroup, ValidatorFn } from '@angular/forms';
+import { of } from 'rxjs';
 import { buildForm, buildListItem } from './build-form';
 import { FormSchema } from './field-config';
 
@@ -69,5 +70,14 @@ describe('buildForm', () => {
       name: 'bad',
     });
     expect(form.hasError('groupRule')).toBe(true);
+  });
+
+  it('runs async validators only once the value changes, so a loaded form is not stuck pending', () => {
+    const check = vi.fn(() => of(null));
+    const form = buildForm({ fields: [{ key: 'slug', label: 'Slug', type: 'text', asyncValidators: [check] }] }, { slug: 'procuva' });
+    expect(check).not.toHaveBeenCalled();
+    expect(form.status).toBe('VALID');
+    form.get('slug')!.setValue('other');
+    expect(check).toHaveBeenCalledTimes(1);
   });
 });
