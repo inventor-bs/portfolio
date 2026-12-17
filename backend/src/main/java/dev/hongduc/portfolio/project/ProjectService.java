@@ -7,6 +7,7 @@ import dev.hongduc.portfolio.skill.Skill;
 import dev.hongduc.portfolio.skill.SkillDto;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -46,7 +47,8 @@ class ProjectService {
 				p.slug,
 				new LocalizedText(p.titleEn, p.titleVi).in(lang),
 				new LocalizedText(p.summaryEn, p.summaryVi).in(lang),
-				new LocalizedText(p.contentEn, p.contentVi).in(lang),
+				// Markdown content is never null for clients; an empty project simply has no body.
+				Objects.requireNonNullElse(new LocalizedText(p.contentEn, p.contentVi).in(lang), ""),
 				p.coverImageUrl, p.repoUrl, p.liveUrl, p.kind, p.featured, p.startedOn, p.endedOn,
 				skillsOf(p));
 	}

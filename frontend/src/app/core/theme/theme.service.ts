@@ -20,16 +20,33 @@ export class ThemeService {
     const next: Theme = this._theme() === 'dark' ? 'light' : 'dark';
     this._theme.set(next);
     this.apply(next);
-    this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, next);
+    this.store(next);
   }
 
   private initialTheme(): Theme {
     const view = this.doc.defaultView;
-    const stored = view?.localStorage.getItem(STORAGE_KEY);
+    const stored = this.read();
     if (stored === 'dark' || stored === 'light') {
       return stored;
     }
     return view?.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+
+  // Storage can throw (blocked cookies, private mode); the theme must still work without it.
+  private read(): string | null {
+    try {
+      return this.doc.defaultView?.localStorage.getItem(STORAGE_KEY) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private store(theme: Theme): void {
+    try {
+      this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Ignore: the choice just will not persist.
+    }
   }
 
   private apply(theme: Theme): void {

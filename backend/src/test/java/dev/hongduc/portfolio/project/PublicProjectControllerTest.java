@@ -117,4 +117,15 @@ class PublicProjectControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 	}
+
+	@Test
+	void projectWithEmptyContentReturnsEmptyStringNotNull() throws Exception {
+		jdbc.update("""
+				insert into project (slug, title_en, summary_en, kind, status)
+				values ('bare', 'Bare', 'No content', 'PERSONAL', 'PUBLISHED')
+				""");
+		mvc.perform(get("/api/public/projects/bare"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content").value(""));
+	}
 }

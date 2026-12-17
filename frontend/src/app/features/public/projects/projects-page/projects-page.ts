@@ -29,6 +29,11 @@ export class ProjectsPage {
 
   protected readonly visible = computed(() => (this.projects.hasValue() ? this.projects.value() : undefined));
 
+  protected retry(): void {
+    this.all.reload();
+    this.projects.reload();
+  }
+
   protected select(tag: string): void {
     this.tag.update((current) => (current === tag ? null : tag));
   }

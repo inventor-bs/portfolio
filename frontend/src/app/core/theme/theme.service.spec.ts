@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ThemeService } from './theme.service';
 
 function stubSystemPrefersLight(prefersLight: boolean): void {
@@ -47,5 +48,19 @@ describe('ThemeService', () => {
     expect(service.theme()).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it('still works when browser storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    const service = create();
+    expect(service.theme()).toBe('dark');
+    expect(() => service.toggle()).not.toThrow();
+    expect(service.theme()).toBe('light');
+    vi.restoreAllMocks();
   });
 });

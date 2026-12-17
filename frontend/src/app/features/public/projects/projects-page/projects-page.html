@@ -31,7 +31,7 @@
     <app-bento-card role="alert">
       <p class="font-bold">Could not load the projects.</p>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">The server may be waking up. Try again in a few seconds.</p>
-      <button type="button" (click)="projects.reload()" class="mt-4 rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white">Try again</button>
+      <button type="button" (click)="retry()" class="mt-4 rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white">Try again</button>
     </app-bento-card>
   }
 </div>

@@ -67,4 +67,20 @@ describe('ProjectsPage', () => {
     expect(el.textContent).toContain('Could not load');
     expect(el.querySelector('button')?.textContent).toContain('Try again');
   });
+
+  it('brings the filter chips back after a retry', async () => {
+    let calls = 0;
+    const { fixture, el } = setup(() => {
+      calls++;
+      return calls <= 2
+        ? new Observable<ProjectSummary[]>((s) => s.error(new Error('down')))
+        : of([personal, work]);
+    });
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('button')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.textContent).toContain('This portfolio');
+    expect(el.querySelector('button[aria-pressed]')).not.toBeNull();
+  });
 });
