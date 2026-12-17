@@ -27,5 +27,6 @@ export const routes: Routes = [
       { path: '**', title: 'Not found', loadComponent: notFound },
     ],
   },
+  { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
   { path: '**', component: Shell, children: [{ path: '', title: 'Not found', loadComponent: notFound }] },
 ];
