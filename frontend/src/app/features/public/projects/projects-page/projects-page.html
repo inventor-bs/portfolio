@@ -1,0 +1,37 @@
+<h1 class="text-3xl font-extrabold tracking-tight"><span class="text-gradient">Projects</span></h1>
+
+@if (tags().length) {
+  <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by technology">
+    @for (t of tags(); track t) {
+      <button type="button" [attr.aria-pressed]="tag() === t" (click)="select(t)">
+        <app-chip [active]="tag() === t">{{ t }}</app-chip>
+      </button>
+    }
+  </div>
+}
+
+<div class="mt-6">
+  @if (visible(); as list) {
+    @if (list.length) {
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (p of list; track p.slug) {
+          <app-project-card [project]="p" />
+        }
+      </div>
+    } @else {
+      <p class="text-slate-600 dark:text-slate-300">No projects match this filter.</p>
+    }
+  } @else if (projects.isLoading()) {
+    <div aria-busy="true" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="h-48 rounded-3xl bg-slate-200 motion-safe:animate-pulse dark:bg-white/10"></div>
+      }
+    </div>
+  } @else {
+    <app-bento-card role="alert">
+      <p class="font-bold">Could not load the projects.</p>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">The server may be waking up. Try again in a few seconds.</p>
+      <button type="button" (click)="projects.reload()" class="mt-4 rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white">Try again</button>
+    </app-bento-card>
+  }
+</div>

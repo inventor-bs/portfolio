@@ -1,0 +1,39 @@
+@if (data(); as p) {
+  <a routerLink="/en/projects" class="text-sm font-bold text-slate-500 dark:text-slate-400">← All projects</a>
+  <article class="mt-4">
+    <p class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ p.kind === 'WORK' ? 'Work' : 'Personal' }}</p>
+    <h1 class="mt-1 text-4xl font-extrabold tracking-tight"><span class="text-gradient">{{ p.title }}</span></h1>
+    <p class="mt-3 text-lg text-slate-600 dark:text-slate-300">{{ p.summary }}</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      @for (skill of p.skills; track skill.name) {
+        <app-chip>{{ skill.name }}</app-chip>
+      }
+    </div>
+    @if (p.repoUrl || p.liveUrl) {
+      <div class="mt-5 flex flex-wrap gap-3 text-sm font-bold">
+        @if (p.repoUrl) {
+          <a [href]="p.repoUrl" target="_blank" rel="noopener" class="rounded-full border border-slate-300 px-5 py-2 dark:border-white/20">Source code ↗</a>
+        }
+        @if (p.liveUrl) {
+          <a [href]="p.liveUrl" target="_blank" rel="noopener" class="rounded-full bg-violet-600 px-5 py-2 text-white">Live site ↗</a>
+        }
+      </div>
+    }
+    @if (p.coverImageUrl) {
+      <img [src]="p.coverImageUrl" alt="" class="mt-6 w-full rounded-2xl" />
+    }
+    <div class="mt-6 max-w-3xl">
+      <app-markdown-viewer [source]="p.content" />
+    </div>
+  </article>
+} @else if (notFound()) {
+  <app-not-found />
+} @else if (project.isLoading()) {
+  <div aria-busy="true" class="h-64 rounded-3xl bg-slate-200 motion-safe:animate-pulse dark:bg-white/10"></div>
+} @else {
+  <app-bento-card role="alert">
+    <p class="font-bold">Could not load this project.</p>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">The server may be waking up. Try again in a few seconds.</p>
+    <button type="button" (click)="project.reload()" class="mt-4 rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white">Try again</button>
+  </app-bento-card>
+}
