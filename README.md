@@ -11,6 +11,11 @@ Phase 1 (this repo today): home page, project list with technology filter, proje
 
 Not built yet: admin area and authentication, Vietnamese UI (the API and schema already support `lang=vi`), blog, experience timeline, contact form, prerendering, CI, deployment. The design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-17-portfolio-design.md).
 
+## Performance and accessibility
+
+Lighthouse 13.9.0, default mobile emulation, home page (`/en`), light color scheme, two runs: **Performance 98, Accessibility 100** (LCP 2.5 s, TBT 30 ms, CLS 0).
+Measured against the production build served by a small local static server with gzip and the API on localhost, so it excludes real hosting, CDN and network latency. The same build served by `ng serve` (no compression) scored Performance 62, so compression matters.
+
 ## Architecture
 
 ```
