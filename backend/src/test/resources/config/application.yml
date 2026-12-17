@@ -1,0 +1,7 @@
+# Test-only values, merged over the main application.yml. Not real credentials.
+app:
+  auth:
+    admin-email: admin@test.local
+    # BCrypt of "test-password"
+    admin-password-hash: "$2a$10$c0jLFieIykQfQRK7/xPRq.xTUzti/JTKx9vZPmb5WY.bYRrZs4R1O"
+    jwt-secret: test-only-secret-for-jwt-signing-0123456789

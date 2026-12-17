@@ -9,3 +9,12 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+app:
+  auth:
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password-hash: ${ADMIN_PASSWORD_HASH:}
+    jwt-secret: ${JWT_SECRET:}
+    access-ttl: 15m
+    refresh-ttl: 7d
+    cookie-secure: ${AUTH_COOKIE_SECURE:true}
