@@ -1,69 +1,59 @@
-# Portfolio
+# portfolio
 
-Personal portfolio of Nguyen Hong Duc. Content (profile, skills, projects) is stored in PostgreSQL and served by a Spring Boot REST API; the Angular frontend renders it as a bento-style site with dark and light themes.
+My personal site. Most of my work so far has been React + TypeScript on the frontend and Python (FastAPI) on the backend, so I built this one with Angular and Spring Boot to get properly hands-on with both.
 
-![Home page, dark theme](docs/screenshots/home-dark.png)
-![Projects page, light theme](docs/screenshots/projects-light.png)
+The content (profile, skills, projects) lives in Postgres and comes from a small Spring Boot API. The frontend is Angular with Tailwind, in a bento-grid layout with a dark and a light theme.
 
-## Status
+![home, dark](docs/screenshots/home-dark.png)
+![projects, light](docs/screenshots/projects-light.png)
 
-Phase 1 (this repo today): home page, project list with technology filter, project detail pages, read-only public API, seed data, runs locally.
+## What works right now
 
-Not built yet: admin area and authentication, Vietnamese UI (the API and schema already support `lang=vi`), blog, experience timeline, contact form, prerendering, CI, deployment. The design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-17-portfolio-design.md).
+- Home page, project list (filter by tech), project detail pages with markdown
+- Read-only API: `/api/public/profile`, `/skills`, `/projects`, `/projects/{slug}`
+- Everything runs locally with Docker
 
-## Performance and accessibility
+Still on my list: an admin page to edit content, the Vietnamese version (the DB and API already handle `?lang=vi`, the UI doesn't yet), blog, contact form, CI and an actual deployment.
 
-Lighthouse 13.9.0, default mobile emulation, home page (`/en`), light color scheme, two runs: **Performance 98, Accessibility 100** (LCP 2.5 s, TBT 30 ms, CLS 0).
-Measured against the production build served by a small local static server with gzip and the API on localhost, so it excludes real hosting, CDN and network latency. The same build served by `ng serve` (no compression) scored Performance 62, so compression matters.
+## Stack
 
-## Architecture
+- **frontend/**: Angular 22 (standalone components, signals, no zone.js), Tailwind 4, Vitest
+- **backend/**: Java 21, Spring Boot 4.0, Spring Data JPA, Flyway, Testcontainers
+- **db**: PostgreSQL 17
 
-```
-Browser ──> Angular dev server (:4200) ──/api proxy──> Spring Boot (:8080) ──> PostgreSQL (:5432)
-```
+In dev, the Angular server proxies `/api` to Spring Boot on :8080, so the browser only ever talks to one origin.
 
-| Part | Stack |
-|---|---|
-| `frontend/` | Angular 22 (standalone components, signals, zoneless), Tailwind CSS 4, Vitest |
-| `backend/` | Java 21, Spring Boot 4.0, Spring Data JPA, Flyway, Testcontainers |
-| Database | PostgreSQL 17 (Docker Compose) |
+A few choices I made:
 
-Backend packages are split by feature (`profile`, `skill`, `project`, `common`). Schema changes live in `backend/src/main/resources/db/migration`; demo data lives in `db/seed` and only runs with the `dev` profile.
+- Backend code is grouped by feature (`profile`, `skill`, `project`) rather than by layer.
+- Flyway owns the schema, and Hibernate only validates it. Demo data sits in `db/seed` and only loads with the `dev` profile.
+- Draft projects never leave the API, not even by slug.
+- Errors come back as `ProblemDetail` (RFC 9457).
+- Project content is markdown from the DB, so it goes through DOMPurify before it's rendered.
 
-Public API (GET only, `?lang=en|vi`, only `PUBLISHED` content):
+## Running it
 
-- `/api/public/profile`
-- `/api/public/skills`
-- `/api/public/projects?tag=&featured=&kind=`
-- `/api/public/projects/{slug}`
-
-Errors use RFC 9457 `ProblemDetail`.
-
-## Run locally
-
-Requirements: Docker, Node 24, JDK 21 (the Maven Wrapper is included).
+You need Docker, Node 24 and JDK 21 (Maven comes with the wrapper).
 
 ```bash
-cp .env.example .env            # then change the placeholder password
-docker compose up --build -d    # PostgreSQL + backend on http://localhost:8080
-cd frontend
-npm install
-npm start                       # http://localhost:4200 (proxies /api to :8080)
+cp .env.example .env          # change the password
+docker compose up --build -d  # postgres + api on :8080
+cd frontend && npm install && npm start   # http://localhost:4200
 ```
 
 Tests:
 
 ```bash
-cd backend && JAVA_HOME=<jdk21> ./mvnw test   # needs Docker for Testcontainers
+cd backend && ./mvnw test   # uses Testcontainers, so Docker has to be running
 cd frontend && npm test
 ```
 
-## Environment variables
+The env vars are listed in `.env.example`. `CORS_ALLOWED_ORIGINS` is the only one that isn't about the database.
 
-See [`.env.example`](.env.example).
+## Lighthouse
 
-| Variable | Used by | Meaning |
-|---|---|---|
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Compose / Postgres | Database name and credentials |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Backend | JDBC connection (Compose sets them for the container) |
-| `CORS_ALLOWED_ORIGINS` | Backend | Comma-separated frontend origins allowed to call the API |
+On the mobile preset, the home page scored 98 for performance and 100 for accessibility (LCP 2.5 s). I measured the production build served locally with gzip, so real hosting will probably be a bit slower. Without compression (plain `ng serve`) it scored 62.
+
+## Notes
+
+I built this with help from Claude Code, and I've gone through the code so I can explain any part of it. The original design notes are in `docs/`.
